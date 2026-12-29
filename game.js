@@ -72,6 +72,6 @@ function draw(){const w=Math.round(innerWidth*Math.min(devicePixelRatio,SCALE)),
   for(const R of b.rooms){const o=R.door,s=doors[R.key],m=doorMesh[o.model]||(doorMesh[o.model]=doorLeaf(o.model));
    const M=mul(mat(o.hinge[0],0,o.hinge[1],o.ry-(s?s.a*1.7:0),S),mat(.87,0,0,0,1));d(m,M,amb);}}}
 let last=performance.now(),frames=0;
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);stream(false);draw();frames++;requestAnimationFrame(loop);}
-stream(true);requestAnimationFrame(loop);toast('গোলকধাঁধায় ঘুরে দেখো');
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;try{update(dt);stream(false);draw();}catch(e){console.error(e);}frames++;requestAnimationFrame(loop);}
+stream(true);addEventListener('load',()=>{last=performance.now();requestAnimationFrame(loop);});toast('গোলকধাঁধায় ঘুরে দেখো');
 window.TEST={P1,doors,blocks,useDoor,get frames(){return frames;}};
