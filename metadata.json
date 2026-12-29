@@ -1,0 +1,9 @@
+{
+  "name": "Jarvis AI",
+  "description": "Bangla and English AI voice assistant with phone control, background jobs, knowledge vault, and web/game project builder.",
+  "author": "Shakil",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
