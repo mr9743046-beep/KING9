@@ -34,7 +34,10 @@ function make(R){let n0=0;const rand=()=>rnd(40,R.bx,R.bz,R.i,R.j,n0++),pk=a=>a[
  for(let t=0;t<30;t++){const x=R.x+rr(.7,5.3),z=R.z+rr(.7,5.3);if(!hits(p,x,z)){p.x=x;p.z=z;break;}}
  return p;}
 const radius=p=>.27*p.scale;
-function boxes(p){const out=[];for(const b of blocks.values()){if(Math.abs(b.bx*P+7.5-p.x)>12||Math.abs(b.bz*P+7.5-p.z)>12)continue;out.push(...b.solids);
+let bxC=null,bxT=0;
+function boxes(p){const now=performance.now();if(bxC&&now-bxT<250&&Math.abs(p.x-bxC.x)<2&&Math.abs(p.z-bxC.z)<2)return bxC.out;
+ const out=boxes0({x:p.x,z:p.z,r:14});bxC={x:p.x,z:p.z,out};bxT=now;return out;}
+function boxes0(p){const out=[];for(const b of blocks.values()){if(Math.abs(b.bx*P+7.5-p.x)>(p.r||12)||Math.abs(b.bz*P+7.5-p.z)>(p.r||12))continue;out.push(...b.solids);
   for(const R of b.rooms){for(const f of R.furn)if(!f.held&&f.h>.2)out.push([...f.box,(f.y||0)+f.h]);const d=R.door;if(!(doors[R.key]&&doors[R.key].open)){const h=d.side==='N'||d.side==='S';out.push([d.x-(h?.55:.06),d.z-(h?.06:.55),d.x+(h?.55:.06),d.z+(h?.06:.55)]);}}}
  return out.concat(cubeBoxes());}
 function hits(p,x,z){const r=radius(p);return boxes({x,z}).some(q=>!(q[4]<=(p.y||0)+.05)&&x>q[0]-r&&x<q[2]+r&&z>q[1]-r&&z<q[3]+r);}

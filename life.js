@@ -130,12 +130,13 @@ function walk(p,dt,x,z,fast){const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz)||1,v=Ma
 function openNear(p){for(const b of blocks.values())for(const R of b.rooms){if(R.locked)continue;const d=R.door;if(Math.abs(d.x-p.x)<1.1&&Math.abs(d.z-p.z)<1.1){const s=doors[R.key]||(doors[R.key]={open:false,a:0});if(!s.open){s.open=true;Snd.play('door_creak_slow_01',dist(p,P1)<8?.3:0);}}}}
 /* রাস্তা ধরে হাঁটা। ফেরত: 'go' চলছে, 'done' পৌঁছেছে, 'fail' রাস্তা নেই */
 function goTo(p,dt,x,z,fast){if(Math.hypot(x-p.x,z-p.z)<.6)return 'done';
+ if(p.failT>0){p.failT-=dt;return 'fail';}
  p.repath=(p.repath||0)-dt;
- if(!p.path||p.repath<=0||Math.hypot(p.goal[0]-x,p.goal[1]-z)>1){p.path=PATH.find(p.x,p.z,x,z,.27*p.scale);p.goal=[x,z];p.repath=rr(3,5);p.stuck=0;if(!p.path){p.repath=0;return 'fail';}}
+ if(!p.path||p.repath<=0||Math.hypot(p.goal[0]-x,p.goal[1]-z)>1){const f=PATH.find(p.x,p.z,x,z,.27*p.scale);if(f==='wait')return 'go';p.path=f;p.goal=[x,z];p.repath=rr(3,5);p.stuck=0;if(!p.path){p.failT=rr(2,4);return 'fail';}}
  while(p.path.length&&Math.hypot(p.path[0][0]-p.x,p.path[0][1]-p.z)<.25)p.path.shift();
  if(!p.path.length){p.path=null;return 'done';}
  openNear(p);const ox=p.x,oz=p.z;walk(p,dt,p.path[0][0],p.path[0][1],fast);
- if(Math.hypot(p.x-ox,p.z-oz)<p.speed*dt*.2){p.stuck+=dt;if(p.stuck>1.5){p.path=null;return 'fail';}}else p.stuck=0;
+ if(Math.hypot(p.x-ox,p.z-oz)<p.speed*dt*.2){p.stuck+=dt;if(p.stuck>1.5){p.path=null;p.failT=rr(1.5,3);return 'fail';}}else p.stuck=0;
  return 'go';}
 
 /* ---------- নিজের মতো দিন: ঘর, কাজ, ঘোরা, প্রতিবেশী, দোকান, ফেরা ---------- */

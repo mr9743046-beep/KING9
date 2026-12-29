@@ -26,6 +26,8 @@ function search(sx,sz,tx,tz,r,M){
  const out=[];for(let n=best;n!==s&&n>=0;n=from[n])out.push([x0+(n%W+.5)*C,z0+((n/W|0)+.5)*C]);
  return out.reverse();}
 /* কাছে রাস্তা না পেলে বড় করে ঘুরে খোঁজে */
-const find=(sx,sz,tx,tz,r)=>search(sx,sz,tx,tz,r,8)||search(sx,sz,tx,tz,r,30);
+/* এক ফ্রেমে একটার বেশি সার্চ নয়; ব্যস্ত থাকলে 'wait' ফেরত দেয় */
+let used=0;(function t(){used=0;requestAnimationFrame(t);})();
+const find=(sx,sz,tx,tz,r)=>{if(used>=1)return 'wait';used++;return search(sx,sz,tx,tz,r,8)||search(sx,sz,tx,tz,r,18);};
 return{find};
 })();
